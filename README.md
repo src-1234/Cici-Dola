@@ -6,7 +6,7 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| **Cici-v1.2.apk** | 已签名，可直接安装（minSdk 21 / Android 5.0+），见 [Releases](../../releases/latest) |
+| **Cici-v1.3.apk** | 已签名，可直接安装（minSdk 21 / Android 5.0+），见 [Releases](../../releases/latest) |
 
 > 安装时如提示「未知来源」，在系统设置中允许本应用安装未知应用即可。若手机上装过包名 `com.cici.app` 的早期版本，两者可共存，不冲突。
 
@@ -22,9 +22,9 @@
 
 ## AI 服务
 
-- 入口：免密钥公开模型通道 `https://text.pollinations.ai/openai`（OpenAI 兼容协议），模型 `openai`。
-- 应用内**没有任何密钥、账号或设置项**，打开即可提问；请求由原生层（`MainActivity.Bridge.chat`）直接发出，规避 WebView 跨域限制。
-- 已知限制：公共通道按 IP 限流，约 45 秒可回复 1 次，超限时对话页会提示「等 40 秒左右再发一次」。
+- 唯一入口：**DeepSeek** 对话接口 `https://api.deepseek.com/chat/completions`，模型 `deepseek-chat`。
+- 鉴权信息内置在原生层（`MainActivity.AI_KEY`），界面无任何设置项；请求由 `MainActivity.Bridge.chat` 直接发出，规避 WebView 跨域限制。
+- 说明：由于密钥内置于安装包，请仅在个人测试场景分发该 APK。
 
 ## 技术实现
 
@@ -44,3 +44,4 @@ assets/qr.png              扫码登录二维码
 res/                       图标与主题
 build.sh                   一键构建并签名
 ```
+> 仓库中的密钥已替换为占位符，直接编译需填入自己的 DeepSeek Key；发布的 APK 已内置可用密钥。

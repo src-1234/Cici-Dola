@@ -23,8 +23,9 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    /** 免密钥公开模型通道（AI 问答服务入口） */
-    private static final String AI_ENDPOINT = "https://text.pollinations.ai/openai";
+    /** DeepSeek 对话接口（AI 问答服务入口） */
+    private static final String AI_ENDPOINT = "https://api.deepseek.com/chat/completions";
+    private static final String AI_KEY = "YOUR_DEEPSEEK_API_KEY";
 
     private WebView webView;
     private String pendingMode = null;
@@ -119,7 +120,8 @@ public class MainActivity extends Activity {
                         conn.setDoOutput(true);
                         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                         conn.setRequestProperty("Accept", "application/json");
-                        conn.setRequestProperty("User-Agent", "Cici-Android/1.2");
+                        conn.setRequestProperty("Authorization", "Bearer " + AI_KEY);
+                        conn.setRequestProperty("User-Agent", "Cici-Android/1.3");
 
                         OutputStream os = conn.getOutputStream();
                         os.write(body.getBytes("UTF-8"));
