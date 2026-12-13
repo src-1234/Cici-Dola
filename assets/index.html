@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Cici</title>
+<style>
+  *{ -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html,body{ height:100%; margin:0; padding:0; }
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    color:#111114; background:#ffffff; overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  input{ -webkit-user-select:text; user-select:text; }
+  .view{ position:fixed; inset:0; display:flex; flex-direction:column; background:#fff; }
+  .hidden{ display:none !important; }
+
+  /* ================= 登录页（图1） ================= */
+  #viewLogin{ background:linear-gradient(180deg,#f7f8fb 0%,#f1f3f8 100%); }
+  .login-scroll{
+    flex:1; overflow-y:auto; display:flex; align-items:center; justify-content:center;
+    padding: calc(env(safe-area-inset-top, 0px) + 26px) 16px calc(env(safe-area-inset-bottom, 0px) + 26px);
+  }
+  .card{
+    position:relative; width:100%; max-width:380px; background:#fff;
+    border-radius:24px; padding:34px 22px 26px;
+    box-shadow:0 18px 50px rgba(23,35,64,.10), 0 2px 8px rgba(23,35,64,.04);
+  }
+  .xbtn{
+    position:absolute; top:14px; right:14px; width:32px; height:32px; border:0; padding:0;
+    background:#F3F4F7; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#6E7278;
+  }
+  .xbtn:active{ background:#E7E9EE; }
+  .login-avatar{ display:block; width:94px; height:94px; margin:6px auto 16px; border-radius:50%; }
+  h1.title{ margin:0; text-align:center; font-size:31px; line-height:1.15; font-weight:800; letter-spacing:-.4px; color:#0B0B0E; }
+  .subtitle{ margin:9px 0 26px; text-align:center; font-size:15.5px; color:#3B3D42; }
+  .field{
+    width:100%; height:56px; padding:0 16px; border-radius:12px; border:1px solid #E1E2E7;
+    background:#fff; font-size:16px; color:#111; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  .field::placeholder{ color:#9A9CA3; }
+  .field:focus{ border-color:#1B6EF3; box-shadow:0 0 0 3px rgba(27,110,243,.10); }
+  .btn-primary{
+    width:100%; height:56px; margin-top:16px; border:0; border-radius:28px;
+    background:#1B6EF3; color:#fff; font-size:17.5px; font-weight:700; letter-spacing:.1px;
+  }
+  .btn-primary:active{ background:#155fd6; }
+  .btn-primary:disabled{ background:#9CBBF5; }
+  .divider{ display:flex; align-items:center; gap:12px; margin:26px 0 16px; color:#3B3D42; font-size:14.5px; }
+  .divider::before,.divider::after{ content:""; flex:1; height:1px; background:#E6E7EB; }
+  .row3{ display:flex; gap:10px; }
+  .obtn{
+    flex:1 1 0; min-width:0; height:52px; border:1px solid #DCDDE2; background:#fff; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; gap:6px; font-size:14.5px; font-weight:500; color:#15161A;
+    padding:0 6px; white-space:nowrap; overflow:hidden;
+  }
+  .obtn:active{ background:#F6F7F9; }
+  .obtn svg{ flex:0 0 auto; }
+  .legal{ margin:18px 2px 0; text-align:center; font-size:11.5px; line-height:1.6; color:#9A9CA3; }
+
+  /* ================= 验证码页 ================= */
+  #viewCode{ background:linear-gradient(180deg,#f7f8fb 0%,#f1f3f8 100%); }
+  .code-input{
+    width:100%; height:58px; text-align:center; letter-spacing:10px; font-size:23px; font-weight:700;
+    border-radius:12px; border:1px solid #E1E2E7; outline:none; padding-left:14px;
+  }
+  .code-input:focus{ border-color:#1B6EF3; box-shadow:0 0 0 3px rgba(27,110,243,.10); }
+  .hint{ margin:14px 2px 0; text-align:center; font-size:12px; color:#9A9CA3; line-height:1.6; }
+  .resend{ display:block; width:100%; margin-top:14px; border:0; background:transparent; color:#1B6EF3; font-size:14px; font-weight:600; }
+  .resend:disabled{ color:#A9ACB4; }
+
+  /* ================= 聊天页（图2） ================= */
+  #viewChat{ background:#fff; }
+  .topbar{
+    display:flex; align-items:center; gap:10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+    background:#fff; flex:0 0 auto;
+  }
+  .back{ width:30px; height:30px; margin-left:-4px; display:flex; align-items:center; justify-content:center; color:#111; }
+  .tb-avatar{ width:40px; height:40px; border-radius:50%; flex:0 0 auto; }
+  .tb-text{ flex:1; min-width:0; }
+  .tb-title{ font-size:16.5px; font-weight:600; line-height:1.2; }
+  .tb-sub{ font-size:11px; color:#9A9CA3; margin-top:2px; }
+  .banner{
+    flex:0 0 auto; background:#EDF4FE; color:#2C6BE0; text-align:center;
+    font-size:12.5px; padding:11px 12px; letter-spacing:.2px;
+  }
+  .banner:active{ background:#E3EDFD; }
+  .chat-area{
+    flex:1 1 auto; overflow-y:auto; padding:22px 18px 16px;
+    -webkit-overflow-scrolling:touch; background:#fff;
+  }
+  .hero{ display:block; width:118px; height:118px; border-radius:50%; margin:6px auto 18px; }
+  .msg-row{ display:flex; margin-bottom:14px; align-items:flex-start; gap:8px; }
+  .msg-row.user{ justify-content:flex-end; }
+  .mini-avatar{ width:28px; height:28px; border-radius:50%; flex:0 0 auto; margin-top:2px; }
+  .bubble{
+    max-width:82%; padding:14px 16px; border-radius:14px; font-size:15px; line-height:1.8;
+    background:#F5F5F7; color:#16171A; word-break:break-word; white-space:pre-wrap;
+  }
+  .msg-row.user .bubble{ background:#1B6EF3; color:#fff; border-bottom-right-radius:5px; }
+  .msg-row.ai .bubble{ border-bottom-left-radius:5px; }
+  .msg-row.intro .bubble{ max-width:100%; }
+  .msg-row.intro{ margin-bottom:18px; }
+  .typing{ display:flex; gap:4px; align-items:center; height:20px; }
+  .typing i{ width:6px; height:6px; border-radius:50%; background:#B9BBC2; animation:bl 1.2s infinite; }
+  .typing i:nth-child(2){ animation-delay:.2s; } .typing i:nth-child(3){ animation-delay:.4s; }
+  @keyframes bl{ 0%,60%,100%{opacity:.3; transform:translateY(0)} 30%{opacity:1; transform:translateY(-3px)} }
+
+  .inputbar{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background:#fff;
+  }
+  .inputwrap{ position:relative; flex:1; }
+  .inputwrap input{
+    width:100%; height:44px; border:0; border-radius:22px; background:#F4F5F7; padding:0 44px 0 16px;
+    font-size:14.5px; color:#111; outline:none;
+  }
+  .inputwrap input::placeholder{ color:#9A9CA3; }
+  .mic{ position:absolute; right:6px; top:50%; transform:translateY(-50%); width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:#2B2D31; }
+  .sendbtn{ width:40px; height:40px; border-radius:50%; border:0; background:#1B6EF3; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .sendbtn:active{ background:#155fd6; }
+
+  /* ================= 弹层 ================= */
+  .overlay{ position:fixed; inset:0; background:rgba(12,14,18,.42); display:flex; align-items:center; justify-content:center; padding:22px; z-index:50; }
+  .modal{ width:100%; max-width:330px; background:#fff; border-radius:20px; padding:22px 20px 18px; text-align:center; }
+  .modal h3{ margin:0 0 6px; font-size:17px; }
+  .modal p{ margin:0; font-size:13.5px; line-height:1.7; color:#6E7278; }
+  .modal .ok{ width:100%; height:46px; margin-top:18px; border:0; border-radius:23px; background:#1B6EF3; color:#fff; font-size:15.5px; font-weight:600; }
+  .qrbox{ background:#fff; border-radius:14px; padding:10px; display:inline-block; margin:14px 0 6px; border:1px solid #EFF0F3; }
+  .qrbox img{ display:block; width:190px; height:190px; border-radius:8px; }
+    width:100%; height:46px; border:1px solid #E1E2E7; border-radius:11px; padding:0 12px; font-size:14px; outline:none; background:#fff; color:#111;
+    -webkit-appearance:none; appearance:none;
+  }
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+    background:rgba(22,24,29,.9); color:#fff; font-size:13px; padding:10px 16px; border-radius:20px;
+    opacity:0; transition:opacity .2s, transform .2s; z-index:80; max-width:82%; text-align:center; line-height:1.5;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ============ 登录（图1） ============ -->
+<div class="view" id="viewLogin">
+  <div class="login-scroll">
+    <div class="card">
+      <button class="xbtn" id="btnClose" aria-label="close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1.5 1.5L12.5 12.5M12.5 1.5L1.5 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+      <img class="login-avatar" src="avatar.png" alt="Dola">
+      <h1 class="title">Welcome back</h1>
+      <p class="subtitle">Log in to Dola to continue</p>
+      <input class="field" id="identifier" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Email or phone number">
+      <button class="btn-primary" id="btnContinue">Continue</button>
+      <div class="divider"><span>Or continue with</span></div>
+      <div class="row3">
+        <button class="obtn" id="btnGoogle">
+          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Google</span>
+        </button>
+        <button class="obtn" id="btnApple">
+          <svg width="16" height="18" viewBox="0 0 24 24" fill="currentColor" style="color:#111"><path d="M16.36 12.9c.02 2.6 2.28 3.47 2.31 3.48-.02.06-.36 1.24-1.2 2.45-.72 1.05-1.47 2.1-2.66 2.12-1.16.02-1.54-.69-2.87-.69-1.33 0-1.74.67-2.84.71-1.14.04-2.01-1.15-2.74-2.2-1.5-2.16-2.65-6.11-1.11-8.78.76-1.33 2.13-2.17 3.61-2.19 1.12-.02 2.17.75 2.86.75.69 0 1.98-.93 3.34-.79.57.02 2.16.23 3.19 1.73-.08.05-1.9 1.11-1.89 3.31zM14.2 4.98c.61-.74 1.02-1.77.91-2.8-.89.04-1.97.59-2.6 1.33-.57.66-1.06 1.71-.93 2.72.99.08 2-.5 2.62-1.25z"/></svg>
+          <span>Apple</span>
+        </button>
+        <button class="obtn" id="btnQr">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.9"><rect x="2.2" y="2.2" width="6.2" height="6.2" rx="1.2"/><rect x="15.6" y="2.2" width="6.2" height="6.2" rx="1.2"/><rect x="2.2" y="15.6" width="6.2" height="6.2" rx="1.2"/><path d="M15.6 15.6h2.6v2.6h-2.6zM19.6 19.6h2.2v2.2h-2.2zM19.6 15.6h2.2M15.6 19.6v2.2" stroke-linecap="round"/></svg>
+          <span>QR code</span>
+        </button>
+      </div>
+      <p class="legal">继续即表示你同意《用户协议》与《隐私政策》</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 验证码 ============ -->
+<div class="view hidden" id="viewCode">
+  <div class="login-scroll">
+    <div class="card">
+      <button class="xbtn" id="btnCodeBack" aria-label="back">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M9.5 2.5L4 8l5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <img class="login-avatar" src="avatar.png" alt="Dola">
+      <h1 class="title" style="font-size:26px">输入验证码</h1>
+      <p class="subtitle" id="codeTo" style="margin-bottom:20px">验证码已发送至</p>
+      <input class="code-input" id="codeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="······">
+      <button class="btn-primary" id="btnVerify">登录</button>
+      <button class="resend" id="btnResend">重新发送验证码</button>
+      <p class="hint">演示版本：输入任意 6 位数字即可完成登录</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 聊天（图2） ============ -->
+<div class="view hidden" id="viewChat">
+  <div class="topbar">
+    <div class="back" id="btnBackChat">
+      <svg width="11" height="19" viewBox="0 0 11 19" fill="none"><path d="M9.5 1.5L1.8 9.5l7.7 8" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <img class="tb-avatar" src="avatar.png" alt="Dola">
+    <div class="tb-text">
+      <div class="tb-title">Dola</div>
+      <div class="tb-sub">内容由 AI 生成</div>
+    </div>
+  </div>
+
+  <div class="banner" id="loginBanner">立即登录，解锁更多功能 →</div>
+
+  <div class="chat-area" id="chatArea">
+    <img class="hero" src="avatar.png" alt="Dola">
+    <div class="msg-row ai intro">
+      <div class="bubble">嘿，很高兴认识你！我是 Dola，你幽默、友好、乐于助人的朋友，你可以问我关于任何事情的答案、建议、意见或想法。现在我能帮你做什么？</div>
+    </div>
+  </div>
+
+  <div class="inputbar">
+    <div class="inputwrap">
+      <input id="msgInput" type="text" placeholder="发消息或按住说话..." autocomplete="off" enterkeyhint="send">
+      <div class="mic" id="btnMic">
+        <svg width="19" height="22" viewBox="0 0 19 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="1.2" width="7" height="12.4" rx="3.5"/><path d="M2 9.6a7.5 7.5 0 0015 0M9.5 17.1v3.6"/></svg>
+      </div>
+    </div>
+    <button class="sendbtn" id="btnSend">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M3.2 20.6l18.3-8.3c.8-.4.8-1.4 0-1.8L3.2 2.2c-.7-.3-1.4.3-1.2 1l1.7 6.1c.1.4.4.6.8.7l8.6 1.4c.3.1.3.5 0 .5l-8.6 1.4c-.4.1-.7.3-.8.7L2 19.6c-.2.7.5 1.3 1.2 1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- 弹层 -->
+<div class="overlay hidden" id="dlg">
+  <div class="modal">
+    <h3 id="dlgTitle">提示</h3>
+    <p id="dlgText"></p>
+    <button class="ok" id="dlgOk">好的</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="qrDlg">
+  <div class="modal">
+    <h3>扫码登录</h3>
+    <p>使用手机上的 Dola App 扫描二维码</p>
+    <div class="qrbox"><img src="qr.png" alt="QR"></div>
+    <button class="ok" id="qrOk">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var store = (function(){
+    try{
+      window.localStorage.setItem('__probe','1'); window.localStorage.removeItem('__probe');
+      return window.localStorage;
+    }catch(e){
+      var mem = {};
+      return { getItem:function(k){ return (k in mem) ? mem[k] : null; },
+               setItem:function(k,v){ mem[k] = String(v); },
+               removeItem:function(k){ delete mem[k]; } };
+    }
+  })();
+  var S = {
+    logged: !!store.getItem('logged'),
+    history: [],
+    busy: false,
+    pendingMode: null,
+    resendTimer: null
+  };
+
+  function show(id){
+    ['viewLogin','viewCode','viewChat'].forEach(function(v){
+      $(v).classList.add('hidden');
+    });
+    $(id).classList.remove('hidden');
+    if(id === 'viewChat'){ setTimeout(scrollBottom, 30); }
+  }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+  function dialog(title, text){
+    $('dlgTitle').textContent = title; $('dlgText').textContent = text;
+    $('dlg').classList.remove('hidden');
+  }
+  function scrollBottom(){
+    var a = $('chatArea'); a.scrollTop = a.scrollHeight;
+  }
+
+  /* ---------- 登录状态 ---------- */
+  function applyLoginUI(){
+    if(S.logged){ $('loginBanner').classList.add('hidden'); }
+    else { $('loginBanner').classList.remove('hidden'); }
+  }
+  function loginAs(name){
+    S.logged = true; store.setItem('logged','1'); store.setItem('account', name || '');
+    applyLoginUI(); show('viewChat');
+    toast('已登录：' + (name || 'Dola 账号'));
+  }
+
+  /* ---------- 图1 交互 ---------- */
+  $('btnClose').addEventListener('click', function(){ show('viewChat'); });
+
+  $('btnContinue').addEventListener('click', function(){
+    var v = ($('identifier').value || '').trim();
+    if(!v){ toast('请输入手机号或邮箱'); return; }
+    var isMail = /@/.test(v);
+    if(isMail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ toast('邮箱格式不正确'); return; }
+    if(!isMail && !/^\+?[0-9\s\-]{5,20}$/.test(v)){ toast('手机号格式不正确'); return; }
+    openCode(isMail ? 'email' : 'phone', v);
+  });
+  $('identifier').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('btnContinue').click(); });
+
+  function openCode(type, value){
+    var shown = type === 'email' ? value : value.replace(/(\d{3})\d{4,}(\d{2,4})/, '$1****$2');
+    $('codeTo').textContent = '验证码已发送至 ' + (type === 'email' ? '' : '+86 ') + shown;
+    $('codeInput').value = '';
+    show('viewCode');
+    startResend();
+    toast('验证码已发送（演示：任意 6 位数字）');
+    setTimeout(function(){ $('codeInput').focus(); }, 260);
+  }
+
+  function startResend(){
+    var btn = $('btnResend'), n = 60;
+    btn.disabled = true; btn.textContent = n + 's 后可重新发送';
+    clearInterval(S.resendTimer);
+    S.resendTimer = setInterval(function(){
+      n--;
+      if(n <= 0){ clearInterval(S.resendTimer); btn.disabled = false; btn.textContent = '重新发送验证码'; }
+      else { btn.textContent = n + 's 后可重新发送'; }
+    }, 1000);
+  }
+  $('btnResend').addEventListener('click', function(){
+    if($('btnResend').disabled) return;
+    startResend(); toast('验证码已重新发送');
+  });
+
+  $('btnCodeBack').addEventListener('click', function(){ show('viewLogin'); });
+
+  $('btnVerify').addEventListener('click', function(){
+    var c = ($('codeInput').value || '').replace(/\D/g,'');
+    if(c.length !== 6){ toast('请输入 6 位验证码'); return; }
+    var id = ($('identifier').value || '').trim();
+    loginAs(/@/.test(id) ? id : '+86 ' + id);
+  });
+
+  /* ---------- Google / Apple / QR ---------- */
+  $('btnGoogle').addEventListener('click', function(){
+    S.pendingMode = 'google';
+    if(window.CiciNative && window.CiciNative.openUrl){
+      window.CiciNative.openUrl('https://accounts.google.com/ServiceLogin?service=accountsettings', 'google');
+    } else {
+      window.open('https://accounts.google.com/ServiceLogin', '_blank');
+      setTimeout(function(){ dialog('无法登录', 'Google 登录需要 Google Play 服务支持，当前安卓应用内无法完成，请使用手机号 / 邮箱或 Apple 登录。'); }, 900);
+    }
+  });
+
+  $('btnApple').addEventListener('click', function(){
+    S.pendingMode = 'apple';
+    if(window.CiciNative && window.CiciNative.openUrl){
+      window.CiciNative.openUrl('https://appleid.apple.com/sign-in', 'apple');
+    } else {
+      window.open('https://appleid.apple.com/sign-in', '_blank');
+      setTimeout(function(){ loginAs('Apple 账号'); }, 1500);
+    }
+  });
+
+  $('btnQr').addEventListener('click', function(){ $('qrDlg').classList.remove('hidden'); });
+  $('qrOk').addEventListener('click', function(){ $('qrDlg').classList.add('hidden'); });
+  $('dlgOk').addEventListener('click', function(){ $('dlg').classList.add('hidden'); });
+
+  /* 从浏览器登录返回 */
+  window.onBrowserReturn = function(mode){
+    if(mode === 'google'){
+      dialog('无法登录', 'Google 登录需要在集成 Google Play 服务的环境中完成，当前安卓应用内无法登录。请改用手机号 / 邮箱，或使用 Apple 登录。');
+    } else if(mode === 'apple'){
+      loginAs('Apple 账号');
+    }
+  };
+
+  /* ---------- 聊天 ---------- */
+  $('loginBanner').addEventListener('click', function(){ show('viewLogin'); });
+  $('btnBackChat').addEventListener('click', function(){
+    if(S.logged){ toast('已在对话页'); } else { show('viewLogin'); }
+  });
+
+  function addMsg(role, text){
+    var row = document.createElement('div');
+    row.className = 'msg-row ' + (role === 'user' ? 'user' : 'ai');
+    if(role !== 'user'){
+      var im = document.createElement('img'); im.className = 'mini-avatar'; im.src = 'avatar.png';
+      row.appendChild(im);
+    }
+    var b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
+    row.appendChild(b);
+    $('chatArea').appendChild(row);
+    scrollBottom();
+    return b;
+  }
+
+  function addTyping(){
+    var row = document.createElement('div');
+    row.className = 'msg-row ai';
+    var im = document.createElement('img'); im.className = 'mini-avatar'; im.src = 'avatar.png';
+    var b = document.createElement('div'); b.className = 'bubble';
+    b.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+    row.appendChild(im); row.appendChild(b);
+    $('chatArea').appendChild(row); scrollBottom();
+    return row;
+  }
+
+  var SYSTEM = '你是 Dola，一个幽默、友好、乐于助人的 AI 朋友。用简洁自然的中文回答，语气亲切，回答控制在 200 字以内；除非用户要求，不要使用 Markdown 语法。';
+
+  function historyPayload(){
+    var arr = [{ role:'system', content: SYSTEM }];
+    S.history.slice(-10).forEach(function(m){ arr.push({ role: m.role, content: m.content }); });
+    return arr;
+  }
+
+  function pickText(json){
+    try{
+      if(json && json.choices && json.choices[0]){
+        var m = json.choices[0].message || {};
+        if(typeof m.content === 'string') return m.content;
+        if(Array.isArray(m.content)) return m.content.map(function(p){ return p.text || ''; }).join('');
+      }
+      if(json && typeof json === 'string') return json;
+    }catch(e){}
+    return '';
+  }
+
+  /* ---------- AI 问答：GitHub Models 推理接口 ---------- */
+  var MODEL = 'openai/gpt-4o-mini';
+  var cbSeq = 0, cbs = {};
+
+  function b64ToUtf8(b64){
+    try{ return decodeURIComponent(escape(atob(b64))); }catch(e){ return ''; }
+  }
+
+  window.onNativeChat = function(id, status, b64){
+    var cb = cbs[id]; if(!cb) return;
+    delete cbs[id];
+    cb({ status: status, body: b64ToUtf8(b64) });
+  };
+
+  function request(payload){
+    var body = JSON.stringify(payload);
+    return new Promise(function(resolve, reject){
+      if(window.CiciNative && window.CiciNative.chat){
+        var id = 'c' + (++cbSeq);
+        var timer = setTimeout(function(){
+          if(cbs[id]){ delete cbs[id]; reject(new Error('timeout')); }
+        }, 60000);
+        cbs[id] = function(res){ clearTimeout(timer); resolve(res); };
+        window.CiciNative.chat(body, id);
+      } else {
+        fetch('https://models.github.ai/inference/chat/completions', {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+          body: body
+        }).then(function(r){
+          return r.text().then(function(t){ resolve({ status: r.status, body: t }); });
+        }).catch(reject);
+      }
+    });
+  }
+
+  function askAI(text){
+    return request({
+      model: MODEL,
+      messages: historyPayload(),
+      max_tokens: 700,
+      temperature: 0.7
+    }).then(function(res){
+      if(res.status !== 200) throw new Error('http ' + res.status);
+      var j = JSON.parse(res.body);
+      var t = pickText(j);
+      if(!t) throw new Error('empty');
+      return t.trim();
+    });
+  }
+
+  function send(){
+    if(S.busy) return;
+    var input = $('msgInput');
+    var text = (input.value || '').trim();
+    if(!text) return;
+    input.value = '';
+    addMsg('user', text);
+    S.history.push({ role:'user', content: text });
+    S.busy = true;
+    var typing = addTyping();
+    askAI(text).then(function(reply){
+      typing.remove();
+      addMsg('ai', reply);
+      S.history.push({ role:'assistant', content: reply });
+      S.busy = false;
+    }).catch(function(){
+      typing.remove();
+      addMsg('ai', '暂时连不上 AI 服务，请检查网络后重试。');
+      S.busy = false;
+    });
+  }
+
+  $('btnSend').addEventListener('click', send);
+  $('msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); send(); } });
+  $('btnMic').addEventListener('click', function(){ toast('语音输入为演示功能，请使用键盘输入'); });
+
+  /* ---------- 返回键 ---------- */
+  window.onNativeBack = function(){
+    if(!$('qrDlg').classList.contains('hidden')){ $('qrDlg').classList.add('hidden'); return false; }
+    if(!$('dlg').classList.contains('hidden')){ $('dlg').classList.add('hidden'); return false; }
+    if(!$('viewCode').classList.contains('hidden')){ show('viewLogin'); return false; }
+    if(!$('viewLogin').classList.contains('hidden')){ show('viewChat'); return false; }
+    return true; // 退出应用
+  };
+
+  applyLoginUI();
+  show(S.logged ? 'viewChat' : 'viewLogin');
+})();
+</script>
+</body>
+</html>
