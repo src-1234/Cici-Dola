@@ -6,7 +6,7 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| **Cici-v1.1.apk** | 已签名，可直接安装（minSdk 21 / Android 5.0+），见 [Releases](../../releases/latest) |
+| **Cici-v1.2.apk** | 已签名，可直接安装（minSdk 21 / Android 5.0+），见 [Releases](../../releases/latest) |
 
 > 安装时如提示「未知来源」，在系统设置中允许本应用安装未知应用即可。若手机上装过包名 `com.cici.app` 的早期版本，两者可共存，不冲突。
 
@@ -22,9 +22,9 @@
 
 ## AI 服务
 
-- 唯一入口：**GitHub Models** 推理接口 `https://models.github.ai/inference/chat/completions`，模型 `openai/gpt-4o-mini`。
-- 应用内**没有任何密钥、账号或设置项**，请求由原生层（`MainActivity.Bridge.chat`）直接发出，规避 WebView 跨域限制。
-- 已知限制：GitHub Models 的推理接口会校验调用方授权，未获授权时返回 401，此时对话页会提示「暂时连不上 AI 服务」。
+- 入口：免密钥公开模型通道 `https://text.pollinations.ai/openai`（OpenAI 兼容协议），模型 `openai`。
+- 应用内**没有任何密钥、账号或设置项**，打开即可提问；请求由原生层（`MainActivity.Bridge.chat`）直接发出，规避 WebView 跨域限制。
+- 已知限制：公共通道按 IP 限流，约 45 秒可回复 1 次，超限时对话页会提示「等 40 秒左右再发一次」。
 
 ## 技术实现
 

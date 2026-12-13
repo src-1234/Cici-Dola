@@ -23,8 +23,8 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    /** GitHub Models 推理接口（AI 问答服务入口） */
-    private static final String AI_ENDPOINT = "https://models.github.ai/inference/chat/completions";
+    /** 免密钥公开模型通道（AI 问答服务入口） */
+    private static final String AI_ENDPOINT = "https://text.pollinations.ai/openai";
 
     private WebView webView;
     private String pendingMode = null;
@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
                         conn.setDoOutput(true);
                         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                         conn.setRequestProperty("Accept", "application/json");
-                        conn.setRequestProperty("User-Agent", "Cici-Android/1.1");
+                        conn.setRequestProperty("User-Agent", "Cici-Android/1.2");
 
                         OutputStream os = conn.getOutputStream();
                         os.write(body.getBytes("UTF-8"));

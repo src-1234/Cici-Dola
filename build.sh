@@ -16,7 +16,7 @@ $BT/aapt2 link -o $OUT/app-unsigned.apk \
   -A assets \
   --java $OUT/gen \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 2 --version-name 1.1 \
+  --version-code 3 --version-name 1.2 \
   $OUT/compiled/res.zip
 
 echo "== 3. javac =="
@@ -44,6 +44,6 @@ fi
 echo "== 8. apksigner =="
 $BT/apksigner sign --ks cici-release.keystore --ks-key-alias cici \
   --ks-pass pass:cici2024 --key-pass pass:cici2024 \
-  --out $OUT/Cici-v1.1.apk $OUT/app-aligned.apk
-$BT/apksigner verify --print-certs $OUT/Cici-v1.1.apk | head -5
-ls -lh $OUT/Cici-v1.1.apk
+  --out $OUT/Cici-v1.2.apk $OUT/app-aligned.apk
+$BT/apksigner verify --print-certs $OUT/Cici-v1.2.apk | head -5
+ls -lh $OUT/Cici-v1.2.apk
